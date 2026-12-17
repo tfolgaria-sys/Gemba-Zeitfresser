@@ -11,6 +11,7 @@
     --bg: #f4f7f9;
     --card: #ffffff;
     --primary: #2b59c3;
+    --primary-hover: #1e40af;
     --mint: #d8f3dc;
     --mint-dark: #2d6a4f;
     --yellow: #fff3b0;
@@ -18,6 +19,7 @@
     --red: #ffccd5;
     --red-dark: #c9184a;
     --blue-pastel: #dbeafe;
+    --blue-dark: #1d4ed8;
     --text: #1e293b;
     --muted: #64748b;
     --border: #e2e8f0;
@@ -26,169 +28,315 @@
   * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); padding: 18px; }
 
+  .container { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
   header {
-    max-width: 1200px; margin: 0 auto 18px auto;
-    background: var(--card); padding: 18px 26px; border-radius: 16px;
+    background: var(--card); padding: 20px 28px; border-radius: 16px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.05);
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px;
     border-left: 8px solid var(--primary);
   }
-  header h1 { margin: 0; font-size: 1.6rem; color: var(--primary); }
-  header p { margin: 4px 0 0 0; color: var(--muted); font-size: 0.92rem; }
+  header h1 { margin: 0; font-size: 1.7rem; color: var(--primary); }
+  header p { margin: 4px 0 0 0; color: var(--muted); font-size: 0.95rem; }
   .sync-badge {
     display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 99px;
-    font-size: 0.78rem; font-weight: 700; background: var(--yellow); color: var(--yellow-dark);
+    font-size: 0.8rem; font-weight: 700; background: var(--yellow); color: var(--yellow-dark);
   }
   .sync-badge.online { background: var(--mint); color: var(--mint-dark); }
   .sync-badge.offline { background: var(--red); color: var(--red-dark); }
 
   .highscore-box {
     background: var(--mint); color: var(--mint-dark);
-    padding: 12px 22px; border-radius: 12px; text-align: right;
+    padding: 12px 24px; border-radius: 12px; text-align: right;
     border: 2px solid #b7e4c7;
   }
   .highscore-box span { display: block; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-  .highscore-box strong { font-size: 1.85rem; font-weight: 800; }
-
-  .grid {
-    max-width: 1200px; margin: 0 auto;
-    display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px;
-  }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-
-  .left-col { display: flex; flex-direction: column; gap: 20px; }
+  .highscore-box strong { font-size: 1.95rem; font-weight: 800; }
 
   .card {
-    background: var(--card); border-radius: 16px; padding: 20px;
+    background: var(--card); border-radius: 16px; padding: 24px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.05);
   }
-  .card h2 { margin-top: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
-
-  /* Bingo Grid (12 Felder = 3x4) */
-  .bingo-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;
+  .card-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;
   }
+  .card-header h2 { margin: 0; font-size: 1.3rem; display: flex; align-items: center; gap: 8px; }
+
+  /* Großes Eingabeformular */
+  .form-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px;
+  }
+  .form-grid-2 {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;
+  }
+  @media (max-width: 900px) {
+    .form-grid, .form-grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .field label {
+    display: block; font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-bottom: 4px;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 0.96rem; background: #f8fafc; color: var(--text); font-family: inherit;
+  }
+  textarea { resize: vertical; min-height: 78px; line-height: 1.4; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
+
+  button.btn-add {
+    width: 100%; padding: 13px; background: var(--primary); color: white; border: none;
+    border-radius: 10px; font-size: 1.02rem; font-weight: 700; cursor: pointer; transition: background 0.2s;
+  }
+  button.btn-add:hover { background: var(--primary-hover); }
+
+  /* Große Zeitfresser-Liste */
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter-btn {
+    background: #f1f5f9; border: 1.5px solid var(--border); padding: 6px 12px;
+    border-radius: 99px; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--text);
+  }
+  .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+  .log-list { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+  .log-card {
+    background: #f8fafc; border: 2px solid var(--border); border-radius: 14px;
+    padding: 18px 20px; transition: border-color 0.2s;
+  }
+  .log-card:hover { border-color: #93c5fd; }
+  .log-card.status-solved { border-left: 7px solid #2d6a4f; background: #f6fcf8; }
+  .log-card.status-progress { border-left: 7px solid #b07d00; background: #fffdf5; }
+  .log-card.status-open { border-left: 7px solid #2b59c3; }
+
+  .log-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .log-title { font-size: 1.25rem; font-weight: 800; color: var(--text); margin: 0; }
+  .log-meta { font-size: 0.9rem; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .badge {
+    padding: 5px 11px; border-radius: 99px; font-size: 0.84rem; font-weight: 700; white-space: nowrap;
+  }
+  .badge-save { background: var(--yellow); color: var(--yellow-dark); }
+  .badge-freq { background: var(--blue-pastel); color: var(--blue-dark); }
+  .badge-status-open { background: #e2e8f0; color: #334155; }
+  .badge-status-progress { background: var(--yellow); color: var(--yellow-dark); }
+  .badge-status-solved { background: var(--mint); color: var(--mint-dark); }
+
+  .log-details {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px;
+  }
+  @media (max-width: 800px) { .log-details { grid-template-columns: 1fr; } }
+  .detail-box {
+    background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 0.95rem; line-height: 1.45; white-space: pre-wrap;
+  }
+  .detail-box strong { display: block; font-size: 0.78rem; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; letter-spacing: 0.4px; }
+
+  .log-actions {
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .btn-act {
+    padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: white;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--text);
+  }
+  .btn-act:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-present { background: var(--primary); color: white; border-color: var(--primary); }
+  .btn-present:hover { background: var(--primary-hover); color: white; }
+  .btn-del:hover { border-color: var(--red-dark); color: var(--red-dark); background: #fff5f7; }
+
+  /* Untere 2er-Reihe: Bingo + Ausdrucke */
+  .bottom-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+  @media (max-width: 950px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+  .bingo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .bingo-cell {
     background: var(--blue-pastel); border: 2px solid #bfdbfe; border-radius: 12px;
     padding: 12px 8px; text-align: center; cursor: pointer; transition: all 0.2s;
-    display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 86px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 82px;
     user-select: none;
   }
   .bingo-cell:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
-  .bingo-cell.done {
-    background: var(--mint); border-color: #52b788; color: var(--mint-dark);
-    text-decoration: line-through; opacity: 0.9;
-  }
+  .bingo-cell.done { background: var(--mint); border-color: #52b788; color: var(--mint-dark); text-decoration: line-through; }
   .bingo-cell .emoji { font-size: 1.45rem; margin-bottom: 4px; text-decoration: none; display: inline-block; }
   .bingo-cell .label { font-size: 0.81rem; font-weight: 700; line-height: 1.2; }
 
-  /* Benötigte Ausdrucke */
-  .print-templates {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
-  }
+  .print-templates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
   .btn-print-tpl {
     background: var(--yellow); border: 1.5px solid #f5d061; color: var(--yellow-dark);
-    padding: 9px 8px; border-radius: 10px; font-size: 0.82rem; font-weight: 700;
-    cursor: pointer; transition: all 0.2s; text-align: center;
+    padding: 9px 8px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
   }
-  .btn-print-tpl:hover { background: #ffe885; transform: translateY(-1px); }
-
+  .btn-print-tpl:hover { background: #ffe885; }
   .print-add-row { display: flex; gap: 8px; margin-bottom: 12px; }
-  .print-list { display: flex; flex-direction: column; gap: 8px; }
-  .print-item {
-    display: flex; align-items: center; justify-content: space-between;
-    background: #f8fafc; border: 1.5px solid var(--border); border-radius: 8px;
-    padding: 9px 12px; cursor: pointer; transition: background 0.15s;
-  }
-  .print-item:hover { background: #f1f5f9; }
-  .print-item.checked { background: var(--mint); border-color: #b7e4c7; color: var(--mint-dark); }
-  .print-item.checked span.p-text { text-decoration: line-through; opacity: 0.85; }
-  .print-left { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; font-weight: 600; }
-  .print-left input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--mint-dark); cursor: pointer; }
-
-  /* Form */
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-  input[type="text"], input[type="number"], select {
-    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px;
-    font-size: 0.95rem; background: #f8fafc;
-  }
-  input:focus, select:focus { outline: none; border-color: var(--primary); background: #fff; }
-  button.btn-add {
-    width: 100%; padding: 12px; background: var(--primary); color: white; border: none;
-    border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s;
-  }
-  button.btn-add:hover { background: #1e40af; }
-  button.btn-small-add {
+  .btn-small-add {
     padding: 0 14px; background: var(--primary); color: white; border: none;
     border-radius: 8px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
+  .print-list { display: flex; flex-direction: column; gap: 8px; }
+  .print-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f8fafc; border: 1.5px solid var(--border); border-radius: 8px; padding: 9px 12px; cursor: pointer;
+  }
+  .print-item.checked { background: var(--mint); border-color: #b7e4c7; color: var(--mint-dark); }
+  .print-item.checked span.p-text { text-decoration: line-through; }
+  .print-left { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; font-weight: 600; }
+  .print-left input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--mint-dark); }
 
-  /* Log list */
-  .log-list { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 620px; overflow-y: auto; }
-  .log-item {
-    background: #f8fafc; border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 15px;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  }
-  .log-info strong { font-size: 1rem; color: var(--text); }
-  .log-meta { font-size: 0.83rem; color: var(--muted); margin-top: 3px; }
-  .badge-save {
-    background: var(--yellow); color: var(--yellow-dark); font-weight: 800;
-    padding: 5px 10px; border-radius: 20px; font-size: 0.85rem; white-space: nowrap;
-  }
-  .btn-del {
-    background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1.1rem; padding: 4px;
-  }
-  .btn-del:hover { color: var(--red-dark); }
-
-  .toolbar {
-    max-width: 1200px; margin: 16px auto 0 auto; display: flex; justify-content: flex-end; gap: 10px;
-  }
+  .toolbar { display: flex; justify-content: flex-end; gap: 10px; }
   .btn-sec {
     background: white; border: 1.5px solid var(--border); padding: 8px 14px; border-radius: 8px;
     cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--muted);
   }
   .btn-sec:hover { border-color: var(--primary); color: var(--primary); }
 
-  #printSheet { display: none; }
+  /* Vollbild-Präsentations-Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.75);
+    z-index: 1000; justify-content: center; align-items: center; padding: 24px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: white; width: 100%; max-width: 1050px; max-height: 92vh; overflow-y: auto;
+    border-radius: 20px; padding: 34px 38px; box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+    border-top: 10px solid var(--primary);
+  }
+  .modal-title { font-size: 2rem; font-weight: 800; color: var(--primary); margin: 0 0 8px 0; }
+  .modal-meta { font-size: 1.15rem; color: var(--muted); margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 16px; }
+  .modal-section {
+    background: #f8fafc; border: 2px solid var(--border); border-radius: 14px;
+    padding: 20px 22px; margin-bottom: 16px; font-size: 1.25rem; line-height: 1.55; white-space: pre-wrap;
+  }
+  .modal-section strong { display: block; font-size: 0.9rem; text-transform: uppercase; color: var(--primary); margin-bottom: 8px; letter-spacing: 0.5px; }
+  .modal-close {
+    background: var(--primary); color: white; border: none; padding: 12px 24px;
+    border-radius: 10px; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+  }
 
+  #printSheet { display: none; }
   @media print {
     body { background: white; padding: 0; }
-    header, .grid, .toolbar { display: none !important; }
+    .container, .modal-backdrop { display: none !important; }
     #printSheet { display: block !important; width: 100%; color: #000; }
     .sheet-box { border: 2px solid #1e293b; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
     .sheet-title { font-size: 1.45rem; font-weight: 800; color: #2b59c3; border-bottom: 2px solid #2b59c3; padding-bottom: 8px; margin-bottom: 16px; }
     .fill-line { border-bottom: 1.5px dashed #64748b; height: 32px; margin-bottom: 14px; }
     .rule-card { background: #fff3b0; border: 2px solid #b07d00; border-radius: 10px; padding: 16px; margin-top: 15px; font-size: 1.05rem; }
-    table.print-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.95rem; }
-    table.print-table th, table.print-table td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+    table.print-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+    table.print-table th, table.print-table td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
     table.print-table th { background: #f1f5f9; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div>
-    <h1>🤖 Abteilung 31, GEMBA 2027 – Wir suchen die Zeitfresser</h1>
-    <p>Wöchentliche Jagd nach nervigen Routineaufgaben &amp; versteckten Zeitfressern mit KI</p>
-    <span id="syncStatus" class="sync-badge">⏳ Verbinde mit Firebase…</span>
-  </div>
-  <div class="highscore-box">
-    <span>Zurückeroberte Zeit / Monat</span>
-    <strong id="totalSaved">0 Std. 0 Min.</strong>
-  </div>
-</header>
+<div class="container">
+  <header>
+    <div>
+      <h1>🤖 Abteilung 31, GEMBA 2027 – Wir suchen die Zeitfresser</h1>
+      <p>Wöchentliche Jagd nach nervigen Routineaufgaben &amp; versteckten Zeitfressern mit KI</p>
+      <span id="syncStatus" class="sync-badge">⏳ Verbinde mit Firebase…</span>
+    </div>
+    <div class="highscore-box">
+      <span>Zurückeroberte Zeit / Monat</span>
+      <strong id="totalSaved">0 Std. 0 Min.</strong>
+    </div>
+  </header>
 
-<div class="grid">
-  <div class="left-col">
+  <!-- Großer Eingabebereich -->
+  <section class="card">
+    <div class="card-header">
+      <h2>➕ Neuen Zeitfresser für die Präsentation eintragen</h2>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="colleague">Kollege / Kollegin</label>
+        <input type="text" id="colleague" placeholder="z. B. Tobias">
+      </div>
+      <div class="field">
+        <label for="taskDesc">Kurztitel des Zeitfressers</label>
+        <input type="text" id="taskDesc" placeholder="z. B. Monatsbericht aus 5 Listen">
+      </div>
+      <div class="field">
+        <label for="frequency">Wie oft fällt es an?</label>
+        <select id="frequency">
+          <option value="Täglich">Täglich</option>
+          <option value="Wöchentlich" selected>Wöchentlich</option>
+          <option value="Monatlich">Monatlich</option>
+          <option value="Bei Bedarf">Bei Bedarf</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="savedMins">Ersparnis / Monat (Min.)</label>
+        <input type="number" id="savedMins" placeholder="z. B. 60" min="1">
+      </div>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="field">
+        <label for="taskDetails">Ausführliche Beschreibung / Was nervt daran? (für die Vorstellung)</label>
+        <textarea id="taskDetails" placeholder="Beschreibe kurz die Schritte, z. B.: Jeden Montag muss ich 3 Exporte öffnen, Duplikate streichen und alles in eine Mail tippen..."></textarea>
+      </div>
+      <div class="field">
+        <label for="kiSolution">KI-Idee / Lösung / Prompt (kann auch im Meeting ergänzt werden)</label>
+        <textarea id="kiSolution" placeholder="z. B. Muster-Prompt, Excel-Formel oder erste Idee, wie die KI helfen könnte..."></textarea>
+      </div>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="field">
+        <label for="skulls">Nerv-Faktor</label>
+        <select id="skulls">
+          <option value="💀💀💀">💀💀💀 (Mittel)</option>
+          <option value="💀">💀 (Leicht)</option>
+          <option value="💀💀">💀💀 (Spürbar)</option>
+          <option value="💀💀💀💀">💀💀💀💀 (Hoch)</option>
+          <option value="💀💀💀💀💀">💀💀💀💀💀 (Endgegner!)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status">
+          <option value="offen">🆕 Offen (Vorstellung geplant)</option>
+          <option value="arbeit">🛠️ In Arbeit</option>
+          <option value="geloest">✅ Gelöst</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-add" id="btnAddEntry">+ Zeitfresser in die Liste aufnehmen</button>
+  </section>
+
+  <!-- Große Liste über volle Breite -->
+  <section class="card">
+    <div class="card-header">
+      <h2>📋 Unsere Zeitfresser-Liste (Präsentations-Ansicht)</h2>
+      <div class="filter-bar" id="filterBar">
+        <button class="filter-btn active" data-filter="alle">Alle</button>
+        <button class="filter-btn" data-filter="offen">🆕 Offen</button>
+        <button class="filter-btn" data-filter="arbeit">🛠️ In Arbeit</button>
+        <button class="filter-btn" data-filter="geloest">✅ Gelöst</button>
+      </div>
+    </div>
+    <div class="log-list" id="logList"></div>
+  </section>
+
+  <!-- Untere 2er-Reihe: Bingo & Ausdrucke -->
+  <div class="bottom-grid">
     <div class="card">
-      <h2>🎯 Kategorien-Bingo (Anklicken zum Abhaken)</h2>
+      <div class="card-header">
+        <h2>🎯 Kategorien-Bingo (Anklicken zum Abhaken)</h2>
+      </div>
       <p style="font-size:0.88rem; color:var(--muted); margin-top:0;">Schaffen wir es in Abt. 31, alle 12 KI-Disziplinen im Alltag einmal live zu knacken?</p>
       <div class="bingo-grid" id="bingoGrid"></div>
     </div>
 
     <div class="card">
-      <h2>🖨️ Benötigte Ausdrucke &amp; Vorlagen</h2>
+      <div class="card-header">
+        <h2>🖨️ Benötigte Ausdrucke &amp; Vorlagen</h2>
+      </div>
       <p style="font-size:0.88rem; color:var(--muted); margin-top:0;">Direkt drucken für Aushang/Meeting oder als Checkliste abhaken:</p>
       <div class="print-templates">
         <button class="btn-print-tpl" id="btnTplSteckbrief">📄 Steckbrief-Vorlage</button>
@@ -203,31 +351,30 @@
     </div>
   </div>
 
-  <div class="card">
-    <h2>⚡ Gelösten Zeitfresser eintragen</h2>
-    <div class="form-row">
-      <input type="text" id="colleague" placeholder="Name des Kollegen">
-      <select id="skulls">
-        <option value="💀💀💀">Nerv-Faktor: 💀💀💀 (Mittel)</option>
-        <option value="💀">Nerv-Faktor: 💀 (Leicht)</option>
-        <option value="💀💀">Nerv-Faktor: 💀💀 (Spürbar)</option>
-        <option value="💀💀💀💀">Nerv-Faktor: 💀💀💀💀 (Hoch)</option>
-        <option value="💀💀💀💀💀">Nerv-Faktor: 💀💀💀💀💀 (Endgegner!)</option>
-      </select>
-    </div>
-    <div class="form-row">
-      <input type="text" id="taskDesc" placeholder="Was war der Zeitfresser? (z. B. Monatsbericht)">
-      <input type="number" id="savedMins" placeholder="Ersparnis pro Monat (in Min.)" min="1">
-    </div>
-    <button class="btn-add" id="btnAddEntry">+ Zeitfresser als gelöst verbuchen</button>
-    <div class="log-list" id="logList"></div>
+  <div class="toolbar">
+    <button class="btn-sec" id="btnExport">💾 Backup speichern (JSON)</button>
+    <button class="btn-sec" id="btnImport">📂 Backup laden</button>
+    <input type="file" id="importFile" style="display:none" accept=".json">
   </div>
 </div>
 
-<div class="toolbar">
-  <button class="btn-sec" id="btnExport">💾 Backup speichern (JSON)</button>
-  <button class="btn-sec" id="btnImport">📂 Backup laden</button>
-  <input type="file" id="importFile" style="display:none" accept=".json">
+<!-- Präsentations-Vollbildmodus -->
+<div class="modal-backdrop" id="presentModal">
+  <div class="modal-card">
+    <h2 class="modal-title" id="mTitle"></h2>
+    <div class="modal-meta" id="mMeta"></div>
+    <div class="modal-section">
+      <strong>📝 Beschreibung / Was nervt daran?</strong>
+      <div id="mDetails"></div>
+    </div>
+    <div class="modal-section">
+      <strong>💡 KI-Lösung / Prompt-Idee</strong>
+      <div id="mSolution"></div>
+    </div>
+    <div style="text-align:right; margin-top:20px;">
+      <button class="modal-close" id="btnCloseModal">Schließen (ESC)</button>
+    </div>
+  </div>
 </div>
 
 <div id="printSheet"></div>
@@ -267,14 +414,16 @@
     { id: 104, text: "Spickzettel: 4 Muster-Prompts für den Einstieg", checked: false }
   ];
 
-  let state = {
-    bingo: defaultBingo,
-    prints: defaultPrints,
-    logs: []
-  };
-
+  let state = { bingo: defaultBingo, prints: defaultPrints, logs: [] };
+  let activeFilter = "alle";
   let dbRef = null;
   const statusEl = document.getElementById("syncStatus");
+
+  const statusLabels = {
+    offen: { text: "🆕 Offen", cls: "badge-status-open", cardCls: "status-open" },
+    arbeit: { text: "🛠️ In Arbeit", cls: "badge-status-progress", cardCls: "status-progress" },
+    geloest: { text: "✅ Gelöst", cls: "badge-status-solved", cardCls: "status-solved" }
+  };
 
   function loadLocalFallback() {
     const saved = JSON.parse(localStorage.getItem("zeitfresserState"));
@@ -296,17 +445,131 @@
     render();
   }
 
+  function openPresentModal(log) {
+    document.getElementById("mTitle").textContent = log.taskDesc || "Zeitfresser";
+    const st = statusLabels[log.status || "geloest"] || statusLabels.offen;
+    document.getElementById("mMeta").innerHTML = `
+      <span>👤 <strong>${log.colleague}</strong></span>
+      <span>📅 ${log.date}</span>
+      <span>🔁 ${log.frequency || "Unregelmäßig"}</span>
+      <span>${log.skulls || ""}</span>
+      <span class="badge badge-save">+${log.savedMins || 0} Min./Monat</span>
+      <span class="badge ${st.cls}">${st.text}</span>
+    `;
+    document.getElementById("mDetails").textContent = log.details ? log.details : "Keine ausführliche Beschreibung hinterlegt.";
+    document.getElementById("mSolution").textContent = log.kiSolution ? log.kiSolution : "Wird gemeinsam im Meeting erarbeitet.";
+    document.getElementById("presentModal").classList.add("open");
+  }
+
+  document.getElementById("btnCloseModal").addEventListener("click", () => {
+    document.getElementById("presentModal").classList.remove("open");
+  });
+  document.getElementById("presentModal").addEventListener("click", (e) => {
+    if (e.target.id === "presentModal") document.getElementById("presentModal").classList.remove("open");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") document.getElementById("presentModal").classList.remove("open");
+  });
+
   function render() {
+    // Highscore (alle Einträge summieren)
+    const totalMins = state.logs.reduce((acc, cur) => acc + (Number(cur.savedMins) || 0), 0);
+    document.getElementById("totalSaved").textContent = `${Math.floor(totalMins / 60)} Std. ${totalMins % 60} Min.`;
+
+    // Große Zeitfresser-Liste
+    const list = document.getElementById("logList");
+    list.innerHTML = "";
+    const filtered = state.logs.filter(l => {
+      const s = l.status || "geloest";
+      return activeFilter === "alle" || s === activeFilter;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<p style="color:var(--muted); text-align:center; font-size:1rem; padding:24px 0;">Keine Einträge in dieser Ansicht – trag oben den ersten Zeitfresser ein!</p>`;
+    } else {
+      filtered.forEach(log => {
+        const sKey = log.status || "geloest";
+        const st = statusLabels[sKey] || statusLabels.offen;
+        const card = document.createElement("div");
+        card.className = `log-card ${st.cardCls}`;
+
+        const top = document.createElement("div");
+        top.className = "log-top";
+        top.innerHTML = `
+          <div>
+            <h3 class="log-title">${log.taskDesc}</h3>
+            <div class="log-meta">
+              <span>👤 <strong>${log.colleague}</strong></span>
+              <span>📅 ${log.date}</span>
+              <span>${log.skulls || ""}</span>
+            </div>
+          </div>
+          <div class="badges">
+            <span class="badge badge-freq">🔁 ${log.frequency || "Monatlich"}</span>
+            <span class="badge badge-save">+${log.savedMins} Min./Monat</span>
+            <span class="badge ${st.cls}">${st.text}</span>
+          </div>
+        `;
+        card.appendChild(top);
+
+        if (log.details || log.kiSolution) {
+          const det = document.createElement("div");
+          det.className = "log-details";
+          const b1 = document.createElement("div");
+          b1.className = "detail-box";
+          b1.innerHTML = `<strong>Beschreibung / Problem</strong>`;
+          b1.append(document.createTextNode(log.details || "—"));
+
+          const b2 = document.createElement("div");
+          b2.className = "detail-box";
+          b2.innerHTML = `<strong>KI-Idee / Lösung</strong>`;
+          b2.append(document.createTextNode(log.kiSolution || "—"));
+
+          det.append(b1, b2);
+          card.appendChild(det);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "log-actions";
+
+        const btnPres = document.createElement("button");
+        btnPres.className = "btn-act btn-present";
+        btnPres.textContent = "📺 Groß anzeigen";
+        btnPres.addEventListener("click", () => openPresentModal(log));
+
+        const btnCycle = document.createElement("button");
+        btnCycle.className = "btn-act";
+        btnCycle.textContent = "🔄 Status wechseln";
+        btnCycle.addEventListener("click", () => {
+          const order = ["offen", "arbeit", "geloest"];
+          const next = order[(order.indexOf(sKey) + 1) % order.length];
+          log.status = next;
+          saveState();
+        });
+
+        const btnDel = document.createElement("button");
+        btnDel.className = "btn-act btn-del";
+        btnDel.textContent = "🗑️ Löschen";
+        btnDel.addEventListener("click", () => {
+          if (confirm(`"${log.taskDesc}" wirklich löschen?`)) {
+            state.logs = state.logs.filter(x => x.id !== log.id);
+            saveState();
+          }
+        });
+
+        actions.append(btnPres, btnCycle, btnDel);
+        card.appendChild(actions);
+        list.appendChild(card);
+      });
+    }
+
     // Bingo
     const grid = document.getElementById("bingoGrid");
     grid.innerHTML = "";
     state.bingo.forEach(item => {
       const div = document.createElement("div");
       div.className = "bingo-cell" + (item.done ? " done" : "");
-      div.addEventListener("click", () => {
-        item.done = !item.done;
-        saveState();
-      });
+      div.addEventListener("click", () => { item.done = !item.done; saveState(); });
       div.innerHTML = `<div class="emoji">${item.emoji}</div><div class="label">${item.label}</div>`;
       grid.appendChild(div);
     });
@@ -317,29 +580,22 @@
     state.prints.forEach(p => {
       const div = document.createElement("div");
       div.className = "print-item" + (p.checked ? " checked" : "");
-      div.addEventListener("click", () => {
-        p.checked = !p.checked;
-        saveState();
-      });
+      div.addEventListener("click", () => { p.checked = !p.checked; saveState(); });
 
       const left = document.createElement("div");
       left.className = "print-left";
       const cb = document.createElement("input");
       cb.type = "checkbox";
       cb.checked = !!p.checked;
-      cb.addEventListener("click", (e) => {
-        e.stopPropagation();
-        p.checked = !p.checked;
-        saveState();
-      });
+      cb.addEventListener("click", (e) => { e.stopPropagation(); p.checked = !p.checked; saveState(); });
       const txt = document.createElement("span");
       txt.className = "p-text";
       txt.textContent = p.text;
       left.append(cb, txt);
 
       const del = document.createElement("button");
-      del.className = "btn-del";
-      del.title = "Löschen";
+      del.className = "btn-act btn-del";
+      del.style.padding = "2px 7px";
       del.textContent = "✖";
       del.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -350,49 +606,48 @@
       div.append(left, del);
       printList.appendChild(div);
     });
-
-    // Highscore
-    const totalMins = state.logs.reduce((acc, cur) => acc + (Number(cur.savedMins) || 0), 0);
-    document.getElementById("totalSaved").textContent = `${Math.floor(totalMins / 60)} Std. ${totalMins % 60} Min.`;
-
-    // Logs
-    const list = document.getElementById("logList");
-    list.innerHTML = "";
-    if (state.logs.length === 0) {
-      list.innerHTML = `<p style="color:var(--muted); text-align:center; font-size:0.9rem; margin-top:20px;">Noch keine Zeitfresser erlegt – Zeit für Runde 1!</p>`;
-      return;
-    }
-    state.logs.forEach(log => {
-      const item = document.createElement("div");
-      item.className = "log-item";
-
-      const info = document.createElement("div");
-      info.className = "log-info";
-      info.innerHTML = `<strong>${log.taskDesc}</strong> <span style="font-size:0.85rem;">(${log.skulls})</span>
-                        <div class="log-meta">👤 ${log.colleague} &bull; 📅 ${log.date}</div>`;
-
-      const right = document.createElement("div");
-      right.style.cssText = "display:flex; align-items:center; gap:8px;";
-      const badge = document.createElement("span");
-      badge.className = "badge-save";
-      badge.textContent = `+${log.savedMins} Min./Monat`;
-
-      const del = document.createElement("button");
-      del.className = "btn-del";
-      del.title = "Löschen";
-      del.textContent = "✖";
-      del.addEventListener("click", () => {
-        state.logs = state.logs.filter(l => l.id !== log.id);
-        saveState();
-      });
-
-      right.append(badge, del);
-      item.append(info, right);
-      list.appendChild(item);
-    });
   }
 
-  // Buttons & Events
+  // Filter-Buttons
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  // Neuer Zeitfresser
+  document.getElementById("btnAddEntry").addEventListener("click", () => {
+    const colleague = document.getElementById("colleague").value.trim();
+    const taskDesc = document.getElementById("taskDesc").value.trim();
+    const frequency = document.getElementById("frequency").value;
+    const savedMins = parseInt(document.getElementById("savedMins").value, 10) || 0;
+    const details = document.getElementById("taskDetails").value.trim();
+    const kiSolution = document.getElementById("kiSolution").value.trim();
+    const skulls = document.getElementById("skulls").value;
+    const status = document.getElementById("status").value;
+
+    if (!colleague || !taskDesc) {
+      alert("Bitte mindestens Name und Kurztitel angeben!");
+      return;
+    }
+
+    const today = new Date().toLocaleDateString("de-DE");
+    state.logs.unshift({
+      id: Date.now(), date: today, colleague, taskDesc, frequency, savedMins, details, kiSolution, skulls, status
+    });
+
+    document.getElementById("colleague").value = "";
+    document.getElementById("taskDesc").value = "";
+    document.getElementById("savedMins").value = "";
+    document.getElementById("taskDetails").value = "";
+    document.getElementById("kiSolution").value = "";
+    saveState();
+  });
+
+  // Ausdrucke hinzufügen
   document.getElementById("btnAddPrint").addEventListener("click", () => {
     const input = document.getElementById("newPrintItem");
     const text = input.value.trim();
@@ -401,30 +656,11 @@
     input.value = "";
     saveState();
   });
-
   document.getElementById("newPrintItem").addEventListener("keypress", (e) => {
     if (e.key === "Enter") document.getElementById("btnAddPrint").click();
   });
 
-  document.getElementById("btnAddEntry").addEventListener("click", () => {
-    const colleague = document.getElementById("colleague").value.trim();
-    const taskDesc = document.getElementById("taskDesc").value.trim();
-    const skulls = document.getElementById("skulls").value;
-    const savedMins = parseInt(document.getElementById("savedMins").value, 10);
-
-    if (!colleague || !taskDesc || isNaN(savedMins) || savedMins <= 0) {
-      alert("Bitte Name, Aufgabe und eingesparte Minuten angeben!");
-      return;
-    }
-
-    const today = new Date().toLocaleDateString("de-DE");
-    state.logs.unshift({ id: Date.now(), date: today, colleague, taskDesc, skulls, savedMins });
-    document.getElementById("colleague").value = "";
-    document.getElementById("taskDesc").value = "";
-    document.getElementById("savedMins").value = "";
-    saveState();
-  });
-
+  // Druckvorlagen
   function printTemplate(type) {
     const sheet = document.getElementById("printSheet");
     if (type === "steckbrief") {
@@ -452,14 +688,20 @@
     } else if (type === "board") {
       const totalMins = state.logs.reduce((acc, cur) => acc + (Number(cur.savedMins) || 0), 0);
       const rows = state.logs.map(l => `
-        <tr><td>${l.date}</td><td>${l.colleague}</td><td>${l.taskDesc}</td><td>${l.skulls}</td><td><strong>+${l.savedMins} Min./Monat</strong></td></tr>
-      `).join("") || '<tr><td colspan="5">Noch keine Einträge vorhanden.</td></tr>';
+        <tr>
+          <td>${l.date}</td><td>${l.colleague}</td>
+          <td><strong>${l.taskDesc}</strong><br>${l.details || ""}</td>
+          <td>${l.kiSolution || "—"}</td>
+          <td>${l.skulls || ""}</td>
+          <td><strong>+${l.savedMins} Min./Monat</strong></td>
+        </tr>
+      `).join("") || '<tr><td colspan="6">Noch keine Einträge vorhanden.</td></tr>';
       sheet.innerHTML = `
         <div class="sheet-box">
           <div class="sheet-title">🏆 Abteilung 31 | GEMBA 2027 – Aktueller Team-Stand</div>
-          <p style="font-size:1.3rem;">Zurückeroberte Zeit pro Monat: <strong>${Math.floor(totalMins / 60)} Std. ${totalMins % 60} Min.</strong></p>
+          <p style="font-size:1.25rem;">Zurückeroberte Zeit pro Monat: <strong>${Math.floor(totalMins / 60)} Std. ${totalMins % 60} Min.</strong></p>
           <table class="print-table">
-            <thead><tr><th>Datum</th><th>Kollege/in</th><th>Gelöster Zeitfresser</th><th>Nerv-Faktor</th><th>Ersparnis</th></tr></thead>
+            <thead><tr><th>Datum</th><th>Kollege/in</th><th>Zeitfresser &amp; Details</th><th>KI-Lösung</th><th>Nerv-Faktor</th><th>Ersparnis</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>`;
@@ -471,6 +713,7 @@
   document.getElementById("btnTplRegeln").addEventListener("click", () => printTemplate("regeln"));
   document.getElementById("btnTplBoard").addEventListener("click", () => printTemplate("board"));
 
+  // Backup Export/Import
   document.getElementById("btnExport").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -478,7 +721,6 @@
     a.download = "Abt31_GEMBA2027_Zeitfresser_Backup.json";
     a.click();
   });
-
   document.getElementById("btnImport").addEventListener("click", () => document.getElementById("importFile").click());
   document.getElementById("importFile").addEventListener("change", (event) => {
     const file = event.target.files[0];
@@ -500,14 +742,12 @@
     reader.readAsText(file);
   });
 
-  // Start: Zuerst lokal anzeigen, dann Firebase verbinden
+  // Start
   loadLocalFallback();
-
   if (typeof firebase !== "undefined") {
     try {
       firebase.initializeApp(firebaseConfig);
       dbRef = firebase.database().ref(DB_PATH);
-
       dbRef.on("value", (snapshot) => {
         const val = snapshot.val();
         if (val) {
@@ -528,7 +768,6 @@
         statusEl.className = "sync-badge offline";
       });
     } catch (e) {
-      console.error(e);
       statusEl.textContent = "🔴 Firebase nicht erreichbar – lokaler Modus";
       statusEl.className = "sync-badge offline";
     }
