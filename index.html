@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Abteilung 31 | GEMBA 2027 – Wir suchen die Zeitfresser</title>
-<!-- Klassische Firebase-Scripts (funktionieren lokal UND auf GitHub Pages/Teams) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
@@ -277,7 +276,6 @@
   let dbRef = null;
   const statusEl = document.getElementById("syncStatus");
 
-  // Sofort rendern, damit die Seite immer sofort voll da ist
   function loadLocalFallback() {
     const saved = JSON.parse(localStorage.getItem("zeitfresserState"));
     if (saved) {
