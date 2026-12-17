@@ -226,4 +226,318 @@
 </div>
 
 <div class="toolbar">
-  <button class="btn-sec" id="btnExport">💾 Backup speichern (JSON
+  <button class="btn-sec" id="btnExport">💾 Backup speichern (JSON)</button>
+  <button class="btn-sec" id="btnImport">📂 Backup laden</button>
+  <input type="file" id="importFile" style="display:none" accept=".json">
+</div>
+
+<div id="printSheet"></div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyDWd4U3WS7x3duxKPv-vmx4w5aEXKYtnnU",
+    authDomain: "gemba-zeitfresser.firebaseapp.com",
+    databaseURL: "https://gemba-zeitfresser-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "gemba-zeitfresser",
+    storageBucket: "gemba-zeitfresser.firebasestorage.app",
+    messagingSenderId: "876893145230",
+    appId: "1:876893145230:web:12953c4cac1a8aedab61df"
+  };
+
+  const DB_PATH = "abt31_zeitfresser_2027";
+
+  const defaultBingo = [
+    { id: 1, emoji: "📧", label: "Text-Wüste & Mails bändigen", done: false },
+    { id: 2, emoji: "📊", label: "Excel-Formel & Tabellen-Chaos", done: false },
+    { id: 3, emoji: "✍️", label: "Formulierungs-Blockade lösen", done: false },
+    { id: 4, emoji: "🖨️", label: "Formularausdrucke & Vorlagen", done: false },
+    { id: 5, emoji: "☑️", label: "Checkliste zum Abhaken", done: false },
+    { id: 6, emoji: "📝", label: "Formular-Texte & Anträge füllen", done: false },
+    { id: 7, emoji: "🗣️", label: "Behördendeutsch in Klartext", done: false },
+    { id: 8, emoji: "🔍", label: "Fehler & Abweichungen finden", done: false },
+    { id: 9, emoji: "💡", label: "Ideen- & Brainstorming-Kick", done: false },
+    { id: 10, emoji: "📑", label: "Stichpunkte zu fertigem Bericht", done: false },
+    { id: 11, emoji: "📋", label: "Arbeitsablauf & Aushang bauen", done: false },
+    { id: 12, emoji: "🤯", label: "KI-Fail der Woche gefeiert!", done: false }
+  ];
+
+  const defaultPrints = [
+    { id: 101, text: "Steckbrief-Vorlagen für die Kollegen (5x drucken)", checked: false },
+    { id: 102, text: "Aushang: Goldene KI-Spielregeln & Datenschutz (DIN A4)", checked: false },
+    { id: 103, text: "Aktuelles Bingo-Board & Zeitspar-Highscore für Infowand", checked: false },
+    { id: 104, text: "Spickzettel: 4 Muster-Prompts für den Einstieg", checked: false }
+  ];
+
+  let state = {
+    bingo: defaultBingo,
+    prints: defaultPrints,
+    logs: []
+  };
+
+  let dbRef = null;
+  const statusEl = document.getElementById("syncStatus");
+
+  // Sofort rendern, damit die Seite immer sofort voll da ist
+  function loadLocalFallback() {
+    const saved = JSON.parse(localStorage.getItem("zeitfresserState"));
+    if (saved) {
+      state = {
+        bingo: Array.isArray(saved.bingo) ? saved.bingo : defaultBingo,
+        prints: Array.isArray(saved.prints) ? saved.prints : defaultPrints,
+        logs: Array.isArray(saved.logs) ? saved.logs : []
+      };
+    }
+    render();
+  }
+
+  function saveState() {
+    localStorage.setItem("zeitfresserState", JSON.stringify(state));
+    if (dbRef) {
+      dbRef.set(state).catch(err => console.error("Speicherfehler:", err));
+    }
+    render();
+  }
+
+  function render() {
+    // Bingo
+    const grid = document.getElementById("bingoGrid");
+    grid.innerHTML = "";
+    state.bingo.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "bingo-cell" + (item.done ? " done" : "");
+      div.addEventListener("click", () => {
+        item.done = !item.done;
+        saveState();
+      });
+      div.innerHTML = `<div class="emoji">${item.emoji}</div><div class="label">${item.label}</div>`;
+      grid.appendChild(div);
+    });
+
+    // Ausdrucke
+    const printList = document.getElementById("printList");
+    printList.innerHTML = "";
+    state.prints.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "print-item" + (p.checked ? " checked" : "");
+      div.addEventListener("click", () => {
+        p.checked = !p.checked;
+        saveState();
+      });
+
+      const left = document.createElement("div");
+      left.className = "print-left";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!p.checked;
+      cb.addEventListener("click", (e) => {
+        e.stopPropagation();
+        p.checked = !p.checked;
+        saveState();
+      });
+      const txt = document.createElement("span");
+      txt.className = "p-text";
+      txt.textContent = p.text;
+      left.append(cb, txt);
+
+      const del = document.createElement("button");
+      del.className = "btn-del";
+      del.title = "Löschen";
+      del.textContent = "✖";
+      del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.prints = state.prints.filter(x => x.id !== p.id);
+        saveState();
+      });
+
+      div.append(left, del);
+      printList.appendChild(div);
+    });
+
+    // Highscore
+    const totalMins = state.logs.reduce((acc, cur) => acc + (Number(cur.savedMins) || 0), 0);
+    document.getElementById("totalSaved").textContent = `${Math.floor(totalMins / 60)} Std. ${totalMins % 60} Min.`;
+
+    // Logs
+    const list = document.getElementById("logList");
+    list.innerHTML = "";
+    if (state.logs.length === 0) {
+      list.innerHTML = `<p style="color:var(--muted); text-align:center; font-size:0.9rem; margin-top:20px;">Noch keine Zeitfresser erlegt – Zeit für Runde 1!</p>`;
+      return;
+    }
+    state.logs.forEach(log => {
+      const item = document.createElement("div");
+      item.className = "log-item";
+
+      const info = document.createElement("div");
+      info.className = "log-info";
+      info.innerHTML = `<strong>${log.taskDesc}</strong> <span style="font-size:0.85rem;">(${log.skulls})</span>
+                        <div class="log-meta">👤 ${log.colleague} &bull; 📅 ${log.date}</div>`;
+
+      const right = document.createElement("div");
+      right.style.cssText = "display:flex; align-items:center; gap:8px;";
+      const badge = document.createElement("span");
+      badge.className = "badge-save";
+      badge.textContent = `+${log.savedMins} Min./Monat`;
+
+      const del = document.createElement("button");
+      del.className = "btn-del";
+      del.title = "Löschen";
+      del.textContent = "✖";
+      del.addEventListener("click", () => {
+        state.logs = state.logs.filter(l => l.id !== log.id);
+        saveState();
+      });
+
+      right.append(badge, del);
+      item.append(info, right);
+      list.appendChild(item);
+    });
+  }
+
+  // Buttons & Events
+  document.getElementById("btnAddPrint").addEventListener("click", () => {
+    const input = document.getElementById("newPrintItem");
+    const text = input.value.trim();
+    if (!text) return;
+    state.prints.push({ id: Date.now(), text, checked: false });
+    input.value = "";
+    saveState();
+  });
+
+  document.getElementById("newPrintItem").addEventListener("keypress", (e) => {
+    if (e.key === "Enter") document.getElementById("btnAddPrint").click();
+  });
+
+  document.getElementById("btnAddEntry").addEventListener("click", () => {
+    const colleague = document.getElementById("colleague").value.trim();
+    const taskDesc = document.getElementById("taskDesc").value.trim();
+    const skulls = document.getElementById("skulls").value;
+    const savedMins = parseInt(document.getElementById("savedMins").value, 10);
+
+    if (!colleague || !taskDesc || isNaN(savedMins) || savedMins <= 0) {
+      alert("Bitte Name, Aufgabe und eingesparte Minuten angeben!");
+      return;
+    }
+
+    const today = new Date().toLocaleDateString("de-DE");
+    state.logs.unshift({ id: Date.now(), date: today, colleague, taskDesc, skulls, savedMins });
+    document.getElementById("colleague").value = "";
+    document.getElementById("taskDesc").value = "";
+    document.getElementById("savedMins").value = "";
+    saveState();
+  });
+
+  function printTemplate(type) {
+    const sheet = document.getElementById("printSheet");
+    if (type === "steckbrief") {
+      sheet.innerHTML = `
+        <div class="sheet-box">
+          <div class="sheet-title">🤖 Abteilung 31 | GEMBA 2027 – Steckbrief: Mein Zeitfresser</div>
+          <p><strong>Name / Bereich:</strong></p><div class="fill-line"></div>
+          <p><strong>1. Was muss ich tun? (Kurzbeschreibung der Aufgabe):</strong></p>
+          <div class="fill-line"></div><div class="fill-line"></div>
+          <p><strong>2. Wie oft fällt das an &amp; wie lange dauert es ungefähr?</strong></p><div class="fill-line"></div>
+          <p><strong>3. Was nervt daran am meisten? (Nerv-Faktor: 💀 bis 💀💀💀💀💀):</strong></p><div class="fill-line"></div>
+          <div class="rule-card"><strong>💡 Tipp für die Runde:</strong> Bitte keine echten vertraulichen oder personenbezogenen Daten mitbringen – ein kurzes fiktives Beispiel reicht völlig aus!</div>
+        </div>`;
+    } else if (type === "regeln") {
+      sheet.innerHTML = `
+        <div class="sheet-box">
+          <div class="sheet-title">🛡️ Abteilung 31 | GEMBA 2027 – Spielregeln: Wir suchen die Zeitfresser</div>
+          <p style="font-size:1.1rem; line-height:1.6;">
+            <strong>1. Keine Geheimnisse &amp; kein Datenschutz-Risiko:</strong> Niemals echte Namen, Personalnummern, Kundenadressen oder Passwörter in offene KI-Tools eingeben. Immer mit Beispieldaten arbeiten!<br><br>
+            <strong>2. KI ist ein Assistent, kein Autopilot:</strong> Ergebnisse immer prüfen. Wenn die KI Quatsch erfindet, feiern wir den <em>KI-Fail der Woche</em>!<br><br>
+            <strong>3. Keine blöden Fragen:</strong> Niemand muss Vorwissen mitbringen. Jede Routineaufgabe in Abteilung 31 zählt.<br><br>
+            <strong>4. Zeit zurückerobern:</strong> Jede gesparte Minute wandert auf unser gemeinsames Team-Konto!
+          </p>
+        </div>`;
+    } else if (type === "board") {
+      const totalMins = state.logs.reduce((acc, cur) => acc + (Number(cur.savedMins) || 0), 0);
+      const rows = state.logs.map(l => `
+        <tr><td>${l.date}</td><td>${l.colleague}</td><td>${l.taskDesc}</td><td>${l.skulls}</td><td><strong>+${l.savedMins} Min./Monat</strong></td></tr>
+      `).join("") || '<tr><td colspan="5">Noch keine Einträge vorhanden.</td></tr>';
+      sheet.innerHTML = `
+        <div class="sheet-box">
+          <div class="sheet-title">🏆 Abteilung 31 | GEMBA 2027 – Aktueller Team-Stand</div>
+          <p style="font-size:1.3rem;">Zurückeroberte Zeit pro Monat: <strong>${Math.floor(totalMins / 60)} Std. ${totalMins % 60} Min.</strong></p>
+          <table class="print-table">
+            <thead><tr><th>Datum</th><th>Kollege/in</th><th>Gelöster Zeitfresser</th><th>Nerv-Faktor</th><th>Ersparnis</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+    window.print();
+  }
+
+  document.getElementById("btnTplSteckbrief").addEventListener("click", () => printTemplate("steckbrief"));
+  document.getElementById("btnTplRegeln").addEventListener("click", () => printTemplate("regeln"));
+  document.getElementById("btnTplBoard").addEventListener("click", () => printTemplate("board"));
+
+  document.getElementById("btnExport").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Abt31_GEMBA2027_Zeitfresser_Backup.json";
+    a.click();
+  });
+
+  document.getElementById("btnImport").addEventListener("click", () => document.getElementById("importFile").click());
+  document.getElementById("importFile").addEventListener("change", (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        state = {
+          bingo: Array.isArray(imported.bingo) ? imported.bingo : defaultBingo,
+          prints: Array.isArray(imported.prints) ? imported.prints : defaultPrints,
+          logs: Array.isArray(imported.logs) ? imported.logs : []
+        };
+        saveState();
+      } catch (err) {
+        alert("Ungültige JSON-Datei.");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // Start: Zuerst lokal anzeigen, dann Firebase verbinden
+  loadLocalFallback();
+
+  if (typeof firebase !== "undefined") {
+    try {
+      firebase.initializeApp(firebaseConfig);
+      dbRef = firebase.database().ref(DB_PATH);
+
+      dbRef.on("value", (snapshot) => {
+        const val = snapshot.val();
+        if (val) {
+          state = {
+            bingo: Array.isArray(val.bingo) ? val.bingo : defaultBingo,
+            prints: Array.isArray(val.prints) ? val.prints : defaultPrints,
+            logs: Array.isArray(val.logs) ? val.logs : []
+          };
+        } else {
+          dbRef.set(state);
+        }
+        statusEl.textContent = "🟢 Live mit Firebase verbunden";
+        statusEl.className = "sync-badge online";
+        render();
+      }, (error) => {
+        console.error(error);
+        statusEl.textContent = "🔴 Firebase-Fehler (Regeln prüfen!) – lokaler Modus";
+        statusEl.className = "sync-badge offline";
+      });
+    } catch (e) {
+      console.error(e);
+      statusEl.textContent = "🔴 Firebase nicht erreichbar – lokaler Modus";
+      statusEl.className = "sync-badge offline";
+    }
+  } else {
+    statusEl.textContent = "🟡 Firebase-Skript blockiert – lokaler Modus";
+    statusEl.className = "sync-badge";
+  }
+</script>
+</body>
+</html>
