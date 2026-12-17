@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abteilung 31 | GEMBA 2027 – Wir suchen die Zeitfresser</title>
+<!-- Klassische Firebase-Scripts (funktionieren lokal UND auf GitHub Pages/Teams) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+  :root {
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --primary: #2b59c3;
+    --mint: #d8f3dc;
+    --mint-dark: #2d6a4f;
+    --yellow: #fff3b0;
+    --yellow-dark: #b07d00;
+    --red: #ffccd5;
+    --red-dark: #c9184a;
+    --blue-pastel: #dbeafe;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 18px; }
+
+  header {
+    max-width: 1200px; margin: 0 auto 18px auto;
+    background: var(--card); padding: 18px 26px; border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px;
+    border-left: 8px solid var(--primary);
+  }
+  header h1 { margin: 0; font-size: 1.6rem; color: var(--primary); }
+  header p { margin: 4px 0 0 0; color: var(--muted); font-size: 0.92rem; }
+  .sync-badge {
+    display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 99px;
+    font-size: 0.78rem; font-weight: 700; background: var(--yellow); color: var(--yellow-dark);
+  }
+  .sync-badge.online { background: var(--mint); color: var(--mint-dark); }
+  .sync-badge.offline { background: var(--red); color: var(--red-dark); }
+
+  .highscore-box {
+    background: var(--mint); color: var(--mint-dark);
+    padding: 12px 22px; border-radius: 12px; text-align: right;
+    border: 2px solid #b7e4c7;
+  }
+  .highscore-box span { display: block; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .highscore-box strong { font-size: 1.85rem; font-weight: 800; }
+
+  .grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+  .left-col { display: flex; flex-direction: column; gap: 20px; }
+
+  .card {
+    background: var(--card); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  }
+  .card h2 { margin-top: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+
+  /* Bingo Grid (12 Felder = 3x4) */
+  .bingo-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;
+  }
+  .bingo-cell {
+    background: var(--blue-pastel); border: 2px solid #bfdbfe; border-radius: 12px;
+    padding: 12px 8px; text-align: center; cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 86px;
+    user-select: none;
+  }
+  .bingo-cell:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+  .bingo-cell.done {
+    background: var(--mint); border-color: #52b788; color: var(--mint-dark);
+    text-decoration: line-through; opacity: 0.9;
+  }
+  .bingo-cell .emoji { font-size: 1.45rem; margin-bottom: 4px; text-decoration: none; display: inline-block; }
+  .bingo-cell .label { font-size: 0.81rem; font-weight: 700; line-height: 1.2; }
+
+  /* Benötigte Ausdrucke */
+  .print-templates {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+  }
+  .btn-print-tpl {
+    background: var(--yellow); border: 1.5px solid #f5d061; color: var(--yellow-dark);
+    padding: 9px 8px; border-radius: 10px; font-size: 0.82rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; text-align: center;
+  }
+  .btn-print-tpl:hover { background: #ffe885; transform: translateY(-1px); }
+
+  .print-add-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .print-list { display: flex; flex-direction: column; gap: 8px; }
+  .print-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f8fafc; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 9px 12px; cursor: pointer; transition: background 0.15s;
+  }
+  .print-item:hover { background: #f1f5f9; }
+  .print-item.checked { background: var(--mint); border-color: #b7e4c7; color: var(--mint-dark); }
+  .print-item.checked span.p-text { text-decoration: line-through; opacity: 0.85; }
+  .print-left { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; font-weight: 600; }
+  .print-left input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--mint-dark); cursor: pointer; }
+
+  /* Form */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  input[type="text"], input[type="number"], select {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 0.95rem; background: #f8fafc;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--primary); background: #fff; }
+  button.btn-add {
+    width: 100%; padding: 12px; background: var(--primary); color: white; border: none;
+    border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s;
+  }
+  button.btn-add:hover { background: #1e40af; }
+  button.btn-small-add {
+    padding: 0 14px; background: var(--primary); color: white; border: none;
+    border-radius: 8px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+
+  /* Log list */
+  .log-list { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 620px; overflow-y: auto; }
+  .log-item {
+    background: #f8fafc; border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 15px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .log-info strong { font-size: 1rem; color: var(--text); }
+  .log-meta { font-size: 0.83rem; color: var(--muted); margin-top: 3px; }
+  .badge-save {
+    background: var(--yellow); color: var(--yellow-dark); font-weight: 800;
+    padding: 5px 10px; border-radius: 20px; font-size: 0.85rem; white-space: nowrap;
+  }
+  .btn-del {
+    background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1.1rem; padding: 4px;
+  }
+  .btn-del:hover { color: var(--red-dark); }
+
+  .toolbar {
+    max-width: 1200px; margin: 16px auto 0 auto; display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .btn-sec {
+    background: white; border: 1.5px solid var(--border); padding: 8px 14px; border-radius: 8px;
+    cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--muted);
+  }
+  .btn-sec:hover { border-color: var(--primary); color: var(--primary); }
+
+  #printSheet { display: none; }
+
+  @media print {
+    body { background: white; padding: 0; }
+    header, .grid, .toolbar { display: none !important; }
+    #printSheet { display: block !important; width: 100%; color: #000; }
+    .sheet-box { border: 2px solid #1e293b; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+    .sheet-title { font-size: 1.45rem; font-weight: 800; color: #2b59c3; border-bottom: 2px solid #2b59c3; padding-bottom: 8px; margin-bottom: 16px; }
+    .fill-line { border-bottom: 1.5px dashed #64748b; height: 32px; margin-bottom: 14px; }
+    .rule-card { background: #fff3b0; border: 2px solid #b07d00; border-radius: 10px; padding: 16px; margin-top: 15px; font-size: 1.05rem; }
+    table.print-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.95rem; }
+    table.print-table th, table.print-table td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+    table.print-table th { background: #f1f5f9; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🤖 Abteilung 31, GEMBA 2027 – Wir suchen die Zeitfresser</h1>
+    <p>Wöchentliche Jagd nach nervigen Routineaufgaben &amp; versteckten Zeitfressern mit KI</p>
+    <span id="syncStatus" class="sync-badge">⏳ Verbinde mit Firebase…</span>
+  </div>
+  <div class="highscore-box">
+    <span>Zurückeroberte Zeit / Monat</span>
+    <strong id="totalSaved">0 Std. 0 Min.</strong>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="left-col">
+    <div class="card">
+      <h2>🎯 Kategorien-Bingo (Anklicken zum Abhaken)</h2>
+      <p style="font-size:0.88rem; color:var(--muted); margin-top:0;">Schaffen wir es in Abt. 31, alle 12 KI-Disziplinen im Alltag einmal live zu knacken?</p>
+      <div class="bingo-grid" id="bingoGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>🖨️ Benötigte Ausdrucke &amp; Vorlagen</h2>
+      <p style="font-size:0.88rem; color:var(--muted); margin-top:0;">Direkt drucken für Aushang/Meeting oder als Checkliste abhaken:</p>
+      <div class="print-templates">
+        <button class="btn-print-tpl" id="btnTplSteckbrief">📄 Steckbrief-Vorlage</button>
+        <button class="btn-print-tpl" id="btnTplRegeln">🛡️ KI-Spielregeln</button>
+        <button class="btn-print-tpl" id="btnTplBoard">🏆 Board &amp; Highscore</button>
+      </div>
+      <div class="print-add-row">
+        <input type="text" id="newPrintItem" placeholder="Neuen Ausdruck ergänzen (z. B. 5x Steckbrief)...">
+        <button class="btn-small-add" id="btnAddPrint">+ Hinzufügen</button>
+      </div>
+      <div class="print-list" id="printList"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚡ Gelösten Zeitfresser eintragen</h2>
+    <div class="form-row">
+      <input type="text" id="colleague" placeholder="Name des Kollegen">
+      <select id="skulls">
+        <option value="💀💀💀">Nerv-Faktor: 💀💀💀 (Mittel)</option>
+        <option value="💀">Nerv-Faktor: 💀 (Leicht)</option>
+        <option value="💀💀">Nerv-Faktor: 💀💀 (Spürbar)</option>
+        <option value="💀💀💀💀">Nerv-Faktor: 💀💀💀💀 (Hoch)</option>
+        <option value="💀💀💀💀💀">Nerv-Faktor: 💀💀💀💀💀 (Endgegner!)</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <input type="text" id="taskDesc" placeholder="Was war der Zeitfresser? (z. B. Monatsbericht)">
+      <input type="number" id="savedMins" placeholder="Ersparnis pro Monat (in Min.)" min="1">
+    </div>
+    <button class="btn-add" id="btnAddEntry">+ Zeitfresser als gelöst verbuchen</button>
+    <div class="log-list" id="logList"></div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <button class="btn-sec" id="btnExport">💾 Backup speichern (JSON
